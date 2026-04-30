@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Freshservice API Explorer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Top Bar ── */
+    .topbar {
+      background: #1e3a5f;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+    .topbar .logo {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .topbar .logo span { color: #4fc3f7; }
+    .topbar input {
+      flex: 1;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #3a5a8a;
+      background: #16304f;
+      color: #e0e0e0;
+      font-size: 13px;
+      outline: none;
+    }
+    .topbar input::placeholder { color: #7a9cc0; }
+    .topbar input:focus { border-color: #4fc3f7; }
+    .topbar label {
+      color: #7a9cc0;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .save-btn {
+      padding: 8px 16px;
+      background: #4fc3f7;
+      color: #1e3a5f;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .save-btn:hover { background: #81d4fa; }
+
+    /* ── Main Layout ── */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px;
+      background: #fff;
+      border-right: 1px solid #e0e4ea;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .sidebar-header {
+      padding: 14px 16px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #8a96a8;
+      border-bottom: 1px solid #e0e4ea;
+    }
+    .category-title {
+      padding: 10px 16px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #1e3a5f;
+    }
+    .endpoint-item {
+      padding: 8px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #3a4a5c;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .endpoint-item:hover { background: #f0f4f8; color: #1e3a5f; }
+    .endpoint-item.active {
+      background: #e8f4fd;
+      border-left-color: #1e3a5f;
+      color: #1e3a5f;
+      font-weight: 600;
+    }
+    .method-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 3px;
+      min-width: 38px;
+      text-align: center;
+    }
+    .GET    { background: #e8f5e9; color: #2e7d32; }
+    .POST   { background: #e3f2fd; color: #1565c0; }
+    .PUT    { background: #fff8e1; color: #f57f17; }
+    .DELETE { background: #fce4ec; color: #c62828; }
+
+    /* ── Content ── */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .request-panel {
+      padding: 20px 24px;
+      background: #fff;
+      border-bottom: 1px solid #e0e4ea;
+      overflow-y: auto;
+      max-height: 55%;
+    }
+
+    .endpoint-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e3a5f;
+      margin-bottom: 4px;
+    }
+    .endpoint-desc {
+      font-size: 13px;
+      color: #6b7a8d;
+      margin-bottom: 16px;
+    }
+
+    .url-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .url-method {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      min-width: 72px;
+      text-align: center;
+    }
+    .url-display {
+      flex: 1;
+      padding: 8px 14px;
+      background: #f5f7fa;
+      border: 1px solid #d0d7e2;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+      color: #3a4a5c;
+      word-break: break-all;
+    }
+
+    .params-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a5f;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .param-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 80px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .param-label {
+      font-size: 13px;
+      color: #3a4a5c;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .param-label .required-dot {
+      color: #e53935;
+      font-weight: 700;
+    }
+    .param-label .param-hint {
+      font-size: 11px;
+      color: #8a96a8;
+    }
+    .param-input {
+      padding: 7px 12px;
+      border: 1px solid #d0d7e2;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #1a1a2e;
+      outline: none;
+      transition: border 0.15s;
+    }
+    .param-input:focus { border-color: #4fc3f7; }
+    .param-in-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-align: center;
+      background: #f0f4f8;
+      color: #6b7a8d;
+    }
+
+    .send-btn {
+      margin-top: 18px;
+      padding: 10px 28px;
+      background: #1e3a5f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .send-btn:hover { background: #2a5298; }
+    .send-btn:disabled { background: #8a96a8; cursor: not-allowed; }
+
+    /* ── Response Panel ── */
+    .response-panel {
+      flex: 1;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .response-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 24px 0;
+      border-bottom: 1px solid #2a3a5c;
+      flex-shrink: 0;
+    }
+    .response-tab {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7a9cc0;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .response-tab.active { color: #4fc3f7; border-bottom-color: #4fc3f7; }
+    .response-tab:hover:not(.active) { color: #a8d8f0; }
+    .response-body {
+      flex: 1;
+      padding: 16px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .response-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .response-header h3 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #7a9cc0;
+    }
+    .status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .status-2xx { background: #1b5e20; color: #a5d6a7; }
+    .status-4xx { background: #b71c1c; color: #ef9a9a; }
+    .status-5xx { background: #4a148c; color: #ce93d8; }
+    .copy-btn {
+      margin-left: auto;
+      padding: 4px 12px;
+      background: #2a3a5c;
+      color: #7a9cc0;
+      border: 1px solid #3a5a8a;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #3a5a8a; color: #fff; }
+    pre {
+      flex: 1;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #a8d8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .placeholder-text {
+      color: #3a5a8a;
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    /* ── Empty State ── */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #8a96a8;
+      gap: 8px;
+    }
+    .empty-state .icon { font-size: 40px; }
+    .empty-state p { font-size: 14px; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c0cad8; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="logo">FS <span>API</span> Explorer</div>
+  <label>Domain</label>
+  <input type="text" id="fsDomain" placeholder="yourcompany.freshservice.com" />
+  <label>API Key</label>
+  <input type="password" id="apiKey" placeholder="Your API key" />
+  <button class="save-btn" onclick="saveConfig()">Save</button>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">Endpoints</div>
+    <div id="endpointList"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <div class="request-panel" id="requestPanel">
+      <div class="empty-state">
+        <div class="icon">⚡</div>
+        <p>Select an endpoint to get started</p>
+      </div>
+    </div>
+    <div class="response-panel">
+      <div class="response-tabs">
+        <div class="response-tab active" id="tabResponse" onclick="switchTab('response')">Response</div>
+        <div class="response-tab" id="tabPayload" onclick="switchTab('payload')">Request Payload</div>
+        <span id="statusBadge" style="margin-left:12px"></span>
+        <button class="copy-btn" id="copyBtn" onclick="copyResponse()" style="display:none;margin-left:auto">Copy</button>
+      </div>
+      <div class="response-body">
+        <pre id="responseOutput"><span class="placeholder-text">Response will appear here...</span></pre>
+        <pre id="payloadOutput" style="display:none"><span class="placeholder-text">Send a request to see the payload...</span></pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let endpoints = [];
+  let selectedEndpoint = null;
+  let activeTab = 'response';
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('tabResponse').classList.toggle('active', tab === 'response');
+    document.getElementById('tabPayload').classList.toggle('active', tab === 'payload');
+    document.getElementById('responseOutput').style.display = tab === 'response' ? '' : 'none';
+    document.getElementById('payloadOutput').style.display = tab === 'payload' ? '' : 'none';
+  }
+
+  // Load config
+  window.addEventListener('load', () => {
+    const domain = localStorage.getItem('fs_domain') || '';
+    const key = localStorage.getItem('fs_api_key') || '';
+    if (domain) document.getElementById('fsDomain').value = domain;
+    if (key) document.getElementById('apiKey').value = key;
+    loadEndpoints();
+  });
+
+  function saveConfig() {
+    localStorage.setItem('fs_domain', document.getElementById('fsDomain').value.trim());
+    localStorage.setItem('fs_api_key', document.getElementById('apiKey').value.trim());
+    const btn = document.querySelector('.save-btn');
+    btn.textContent = 'Saved ✓';
+    setTimeout(() => btn.textContent = 'Save', 1500);
+  }
+
+  async function loadEndpoints() {
+    const res = await fetch('endpoints.json');
+    endpoints = await res.json();
+    renderSidebar();
+  }
+
+  function renderSidebar() {
+    const list = document.getElementById('endpointList');
+    list.innerHTML = '';
+    endpoints.categories.forEach(cat => {
+      const title = document.createElement('div');
+      title.className = 'category-title';
+      title.textContent = cat.name;
+      list.appendChild(title);
+      cat.endpoints.forEach(ep => {
+        const item = document.createElement('div');
+        item.className = 'endpoint-item';
+        item.innerHTML = `<span class="method-badge ${ep.method}">${ep.method}</span>${ep.name}`;
+        item.onclick = () => selectEndpoint(ep, item);
+        list.appendChild(item);
+      });
+    });
+  }
+
+  function selectEndpoint(ep, el) {
+    document.querySelectorAll('.endpoint-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    selectedEndpoint = ep;
+    renderRequestPanel(ep);
+    document.getElementById('responseOutput').innerHTML = '<span class="placeholder-text">Response will appear here...</span>';
+    document.getElementById('statusBadge').innerHTML = '';
+    document.getElementById('copyBtn').style.display = 'none';
+  }
+
+  function renderRequestPanel(ep) {
+    const raw = document.getElementById('fsDomain').value.trim() || 'yourcompany.freshservice.com';
+    const domain = raw.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    const panel = document.getElementById('requestPanel');
+
+    let paramsHtml = '';
+    if (ep.params.length > 0) {
+      const pathParams = ep.params.filter(p => p.in === 'path');
+      const queryParams = ep.params.filter(p => p.in === 'query');
+      const bodyParams = ep.params.filter(p => p.in === 'body');
+
+      if (pathParams.length) paramsHtml += buildParamSection('Path Parameters', pathParams);
+      if (queryParams.length) paramsHtml += buildParamSection('Query Parameters', queryParams);
+      if (bodyParams.length) paramsHtml += buildParamSection('Body Parameters', bodyParams);
+    }
+
+    panel.innerHTML = `
+      <div class="endpoint-title">${ep.name}</div>
+      <div class="endpoint-desc">${ep.description}</div>
+      <div class="url-bar">
+        <span class="url-method method-badge ${ep.method}" style="font-size:13px;padding:8px 14px">${ep.method}</span>
+        <div class="url-display">https://${domain}${ep.path}</div>
+      </div>
+      <div class="params-section">${paramsHtml}</div>
+      <button class="send-btn" onclick="sendRequest()">Send Request</button>
+    `;
+  }
+
+  function buildParamSection(title, params) {
+    let html = `<h3>${title}</h3>`;
+    params.forEach(p => {
+      const req = p.required ? '<span class="required-dot">*</span>' : '';
+      html += `
+        <div class="param-row">
+          <div class="param-label">
+            ${p.name}${req}
+            <span class="param-hint">${p.description}</span>
+          </div>
+          <input class="param-input" id="param_${p.name}" placeholder="${p.type === 'array' ? 'e.g. 123, 456' : p.type}" />
+          <span class="param-in-badge">${p.in}</span>
+        </div>`;
+    });
+    return html;
+  }
+
+  async function sendRequest() {
+    const rawDomain = document.getElementById('fsDomain').value.trim();
+    const domain = rawDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    const apiKey = document.getElementById('apiKey').value.trim();
+
+    if (!domain || !apiKey) {
+      showResponse(null, '⚠ Please enter your Freshservice domain and API key above, then click Save.');
+      return;
+    }
+    if (!selectedEndpoint) return;
+
+    const ep = selectedEndpoint;
+    let path = ep.path;
+    const queryParts = [];
+    const body = {};
+
+    ep.params.forEach(p => {
+      const el = document.getElementById(`param_${p.name}`);
+      if (!el) return;
+      const val = el.value.trim();
+      if (!val) return;
+
+      if (p.in === 'path') {
+        path = path.replace(`{${p.name}}`, encodeURIComponent(val));
+      } else if (p.in === 'query') {
+        queryParts.push(`${p.name}=${encodeURIComponent(val)}`);
+      } else if (p.in === 'body') {
+        if (p.type === 'array') {
+          body[p.name] = val.split(',').map(v => {
+            const n = Number(v.trim());
+            return isNaN(n) ? v.trim() : n;
+          });
+        } else if (p.type === 'number') {
+          body[p.name] = Number(val);
+        } else {
+          body[p.name] = val;
+        }
+      }
+    });
+
+    const url = `https://${domain}${path}${queryParts.length ? '?' + queryParts.join('&') : ''}`;
+    const hasBody = Object.keys(body).length > 0;
+
+    const requestPayload = {
+      method: ep.method,
+      url,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Basic ***:X' },
+      body: hasBody ? body : null
+    };
+
+    document.getElementById('payloadOutput').textContent = JSON.stringify(requestPayload, null, 2);
+    document.querySelector('.send-btn').disabled = true;
+    document.querySelector('.send-btn').textContent = 'Sending...';
+    document.getElementById('responseOutput').innerHTML = '<span class="placeholder-text">Waiting for response...</span>';
+
+    try {
+      const res = await fetch('/api/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ method: ep.method, url, api_key: apiKey, body: hasBody ? JSON.stringify(body) : null })
+      });
+      const parsed = await res.json();
+      showResponse(parsed.status, JSON.stringify(JSON.parse(parsed.body), null, 2));
+    } catch(e) {
+      showResponse(null, `Error: ${e.message}`);
+    } finally {
+      document.querySelector('.send-btn').disabled = false;
+      document.querySelector('.send-btn').textContent = 'Send Request';
+    }
+  }
+
+  function showResponse(status, text) {
+    const badge = document.getElementById('statusBadge');
+    const out = document.getElementById('responseOutput');
+    const copyBtn = document.getElementById('copyBtn');
+
+    if (status) {
+      const cls = status >= 500 ? 'status-5xx' : status >= 400 ? 'status-4xx' : 'status-2xx';
+      badge.innerHTML = `<span class="status-badge ${cls}">${status}</span>`;
+    } else {
+      badge.innerHTML = '';
+    }
+    out.textContent = text;
+    copyBtn.style.display = 'block';
+  }
+
+  function copyResponse() {
+    const text = document.getElementById('responseOutput').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+{
+  "categories": [
+    {
+      "name": "Tickets",
+      "endpoints": [
+        {
+          "name": "List All Tickets",
+          "method": "GET",
+          "path": "/api/v2/tickets",
+          "description": "Retrieve a list of all tickets",
+          "params": [
+            { "name": "page", "type": "number", "required": false, "in": "query", "description": "Page number" },
+            { "name": "per_page", "type": "number", "required": false, "in": "query", "description": "Results per page (max 100)" }
+          ]
+        },
+        {
+          "name": "Get Ticket",
+          "method": "GET",
+          "path": "/api/v2/tickets/{id}",
+          "description": "Retrieve a single ticket by ID",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Ticket ID" }
+          ]
+        },
+        {
+          "name": "Create Ticket",
+          "method": "POST",
+          "path": "/api/v2/tickets",
+          "description": "Create a new ticket",
+          "params": [
+            { "name": "subject", "type": "string", "required": true, "in": "body", "description": "Ticket subject" },
+            { "name": "description", "type": "string", "required": false, "in": "body", "description": "Ticket description (HTML supported)" },
+            { "name": "email", "type": "string", "required": false, "in": "body", "description": "Requester email" },
+            { "name": "priority", "type": "number", "required": false, "in": "body", "description": "1=Low, 2=Medium, 3=High, 4=Urgent" },
+            { "name": "status", "type": "number", "required": false, "in": "body", "description": "2=Open, 3=Pending, 4=Resolved, 5=Closed" },
+            { "name": "group_id", "type": "number", "required": false, "in": "body", "description": "Group ID to assign ticket to" },
+            { "name": "responder_id", "type": "number", "required": false, "in": "body", "description": "Agent ID to assign ticket to" }
+          ]
+        },
+        {
+          "name": "Update Ticket",
+          "method": "PUT",
+          "path": "/api/v2/tickets/{id}",
+          "description": "Update an existing ticket",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Ticket ID" },
+            { "name": "subject", "type": "string", "required": false, "in": "body", "description": "Ticket subject" },
+            { "name": "priority", "type": "number", "required": false, "in": "body", "description": "1=Low, 2=Medium, 3=High, 4=Urgent" },
+            { "name": "status", "type": "number", "required": false, "in": "body", "description": "2=Open, 3=Pending, 4=Resolved, 5=Closed" },
+            { "name": "group_id", "type": "number", "required": false, "in": "body", "description": "Group ID to assign ticket to" },
+            { "name": "responder_id", "type": "number", "required": false, "in": "body", "description": "Agent ID to assign ticket to" }
+          ]
+        },
+        {
+          "name": "Delete Ticket",
+          "method": "DELETE",
+          "path": "/api/v2/tickets/{id}",
+          "description": "Delete a ticket",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Ticket ID" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Approvals",
+      "endpoints": [
+        {
+          "name": "List Approval Groups",
+          "method": "GET",
+          "path": "/api/v2/approval_groups",
+          "description": "List all approval groups",
+          "params": []
+        },
+        {
+          "name": "Create Approval Group",
+          "method": "POST",
+          "path": "/api/v2/approval_groups",
+          "description": "Create a new approval group",
+          "params": [
+            { "name": "name", "type": "string", "required": true, "in": "body", "description": "Name of the approval group" },
+            { "name": "approval_type", "type": "number", "required": true, "in": "body", "description": "1=Anyone, 2=Everyone, 3=Majority" },
+            { "name": "approver_ids", "type": "array", "required": true, "in": "body", "description": "Array of agent IDs (comma separated)" },
+            { "name": "email_content", "type": "string", "required": false, "in": "body", "description": "Email content for approval request" }
+          ]
+        },
+        {
+          "name": "Get Ticket Approvals",
+          "method": "GET",
+          "path": "/api/v2/tickets/{id}/approvals",
+          "description": "Get all approvals for a ticket",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Ticket ID" }
+          ]
+        },
+        {
+          "name": "Create Ticket Approval",
+          "method": "POST",
+          "path": "/api/v2/tickets/{id}/approvals",
+          "description": "Create an approval for a ticket",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Ticket ID" },
+            { "name": "approver_id", "type": "number", "required": true, "in": "body", "description": "User ID of the approver" },
+            { "name": "approval_type", "type": "number", "required": false, "in": "body", "description": "Approval type (for multiple approvers)" },
+            { "name": "email_content", "type": "string", "required": false, "in": "body", "description": "HTML content of the approval email" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agents",
+      "endpoints": [
+        {
+          "name": "List All Agents",
+          "method": "GET",
+          "path": "/api/v2/agents",
+          "description": "Retrieve a list of all agents",
+          "params": [
+            { "name": "page", "type": "number", "required": false, "in": "query", "description": "Page number" },
+            { "name": "per_page", "type": "number", "required": false, "in": "query", "description": "Results per page (max 100)" }
+          ]
+        },
+        {
+          "name": "Get Agent",
+          "method": "GET",
+          "path": "/api/v2/agents/{id}",
+          "description": "Retrieve a single agent by ID",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Agent ID" }
+          ]
+        },
+        {
+          "name": "Update Agent",
+          "method": "PUT",
+          "path": "/api/v2/agents/{id}",
+          "description": "Update an agent",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Agent ID" },
+            { "name": "group_ids", "type": "array", "required": false, "in": "body", "description": "Array of group IDs (comma separated)" },
+            { "name": "role_ids", "type": "array", "required": false, "in": "body", "description": "Array of role IDs (comma separated)" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Groups",
+      "endpoints": [
+        {
+          "name": "List All Groups",
+          "method": "GET",
+          "path": "/api/v2/groups",
+          "description": "Retrieve a list of all groups",
+          "params": []
+        },
+        {
+          "name": "Get Group",
+          "method": "GET",
+          "path": "/api/v2/groups/{id}",
+          "description": "Retrieve a single group by ID",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Group ID" }
+          ]
+        },
+        {
+          "name": "Create Group",
+          "method": "POST",
+          "path": "/api/v2/groups",
+          "description": "Create a new group",
+          "params": [
+            { "name": "name", "type": "string", "required": true, "in": "body", "description": "Group name" },
+            { "name": "description", "type": "string", "required": false, "in": "body", "description": "Group description" },
+            { "name": "agent_ids", "type": "array", "required": false, "in": "body", "description": "Array of agent IDs (comma separated)" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service Requests",
+      "endpoints": [
+        {
+          "name": "List All Service Requests",
+          "method": "GET",
+          "path": "/api/v2/service_catalog/items",
+          "description": "Retrieve all service catalog items",
+          "params": []
+        },
+        {
+          "name": "Get Service Request",
+          "method": "GET",
+          "path": "/api/v2/tickets/{id}",
+          "description": "Retrieve a service request by ID",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Service Request ID" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Assets",
+      "endpoints": [
+        {
+          "name": "List All Assets",
+          "method": "GET",
+          "path": "/api/v2/assets",
+          "description": "Retrieve a list of all assets",
+          "params": [
+            { "name": "page", "type": "number", "required": false, "in": "query", "description": "Page number" },
+            { "name": "per_page", "type": "number", "required": false, "in": "query", "description": "Results per page (max 100)" }
+          ]
+        },
+        {
+          "name": "Get Asset",
+          "method": "GET",
+          "path": "/api/v2/assets/{id}",
+          "description": "Retrieve a single asset by ID",
+          "params": [
+            { "name": "id", "type": "number", "required": true, "in": "path", "description": "Asset ID" }
+          ]
+        },
+        {
+          "name": "Create Asset",
+          "method": "POST",
+          "path": "/api/v2/assets",
+          "description": "Create a new asset",
+          "params": [
+            { "name": "name", "type": "string", "required": true, "in": "body", "description": "Asset name" },
+            { "name": "asset_type_id", "type": "number", "required": true, "in": "body", "description": "Asset type ID" },
+            { "name": "description", "type": "string", "required": false, "in": "body", "description": "Asset description" }
+          ]
+        }
+      ]
+    }
+  ]
+}
