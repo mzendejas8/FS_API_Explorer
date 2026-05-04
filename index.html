@@ -113,6 +113,36 @@
       border-bottom: 1px solid #1a1a2e;
       text-shadow: 0 0 8px rgba(252, 227, 0, 0.4);
     }
+    .sidebar-search {
+      padding: 10px 12px;
+      border-bottom: 1px solid #1a1a2e;
+      background: #08080e;
+      flex-shrink: 0;
+    }
+    .sidebar-search input {
+      width: 100%;
+      padding: 6px 10px;
+      background: #0d0d1a;
+      border: 1px solid #1a1a3a;
+      border-radius: 2px;
+      color: #c8c8e0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+    }
+    .sidebar-search input::placeholder { color: #2a2a3a; }
+    .sidebar-search input:focus {
+      border-color: #00D4FF;
+      box-shadow: 0 0 8px rgba(0, 212, 255, 0.2);
+    }
+    .no-results {
+      padding: 14px 16px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #2a2a3a;
+      font-style: italic;
+    }
     .category-title {
       padding: 10px 16px 6px;
       font-family: 'Orbitron', monospace;
@@ -407,6 +437,100 @@
       font-style: italic;
     }
 
+    /* ── UI Response View ── */
+    .ui-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #00D4FF;
+      text-shadow: 0 0 6px rgba(0, 212, 255, 0.4);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ui-count {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #444460;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    .ui-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .ui-table thead tr {
+      border-bottom: 1px solid #1a1a3a;
+    }
+    .ui-table th {
+      text-align: left;
+      padding: 6px 12px;
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #FCE300;
+      white-space: nowrap;
+    }
+    .ui-table td {
+      padding: 7px 12px;
+      color: #c8c8e0;
+      border-bottom: 1px solid #0d0d1a;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+    .ui-table tbody tr:hover td { background: #0d0d1a; }
+    .ui-card {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 0;
+      border: 1px solid #1a1a2e;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .ui-field {
+      display: contents;
+    }
+    .ui-key {
+      padding: 7px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: #FCE300;
+      background: #08080e;
+      border-bottom: 1px solid #1a1a2e;
+      word-break: break-all;
+    }
+    .ui-val {
+      padding: 7px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: #c8c8e0;
+      background: #0a0a12;
+      border-bottom: 1px solid #1a1a2e;
+      word-break: break-all;
+    }
+    .ui-null { color: #333348; font-style: italic; }
+    .ui-bool { color: #00FF88; }
+    .ui-nested {
+      color: #444460;
+      cursor: default;
+    }
+    .ui-empty {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      color: #333348;
+      letter-spacing: 1px;
+    }
+
     /* ── Empty State ── */
     .empty-state {
       flex: 1;
@@ -448,6 +572,9 @@
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="sidebar-header">Endpoints</div>
+    <div class="sidebar-search">
+      <input type="text" id="endpointSearch" placeholder="Search endpoints..." oninput="filterEndpoints(this.value)" />
+    </div>
     <div id="endpointList"></div>
   </div>
 
@@ -462,12 +589,14 @@
     <div class="response-panel">
       <div class="response-tabs">
         <div class="response-tab active" id="tabResponse" onclick="switchTab('response')">Response</div>
-        <div class="response-tab" id="tabPayload" onclick="switchTab('payload')">Request Payload</div>
+        <div class="response-tab" id="tabJson" onclick="switchTab('json')">JSON</div>
+        <div class="response-tab" id="tabPayload" onclick="switchTab('payload')">Payload</div>
         <span id="statusBadge" style="margin-left:12px"></span>
         <button class="copy-btn" id="copyBtn" onclick="copyResponse()" style="display:none;margin-left:auto">Copy</button>
       </div>
       <div class="response-body">
-        <pre id="responseOutput"><span class="placeholder-text">Response will appear here...</span></pre>
+        <div id="responseOutput"><span class="placeholder-text">Response will appear here...</span></div>
+        <pre id="jsonOutput" style="display:none"><span class="placeholder-text">Send a request to see the raw JSON...</span></pre>
         <pre id="payloadOutput" style="display:none"><span class="placeholder-text">Send a request to see the payload...</span></pre>
       </div>
     </div>
@@ -483,8 +612,10 @@
   function switchTab(tab) {
     activeTab = tab;
     document.getElementById('tabResponse').classList.toggle('active', tab === 'response');
+    document.getElementById('tabJson').classList.toggle('active', tab === 'json');
     document.getElementById('tabPayload').classList.toggle('active', tab === 'payload');
     document.getElementById('responseOutput').style.display = tab === 'response' ? '' : 'none';
+    document.getElementById('jsonOutput').style.display = tab === 'json' ? '' : 'none';
     document.getElementById('payloadOutput').style.display = tab === 'payload' ? '' : 'none';
   }
 
@@ -511,22 +642,45 @@
     renderSidebar();
   }
 
-  function renderSidebar() {
+  function renderSidebar(filter = '') {
     const list = document.getElementById('endpointList');
+    const query = filter.toLowerCase().trim();
     list.innerHTML = '';
+    let totalVisible = 0;
+
     endpoints.categories.forEach(cat => {
+      const matches = cat.endpoints.filter(ep =>
+        !query ||
+        ep.name.toLowerCase().includes(query) ||
+        ep.method.toLowerCase().includes(query) ||
+        ep.description.toLowerCase().includes(query)
+      );
+
+      if (matches.length === 0) return;
+      totalVisible += matches.length;
+
       const title = document.createElement('div');
       title.className = 'category-title';
       title.textContent = cat.name;
       list.appendChild(title);
-      cat.endpoints.forEach(ep => {
+
+      matches.forEach(ep => {
         const item = document.createElement('div');
         item.className = 'endpoint-item';
         item.innerHTML = `<span class="method-badge ${ep.method}">${ep.method}</span>${ep.name}`;
+        if (selectedEndpoint && selectedEndpoint.name === ep.name) item.classList.add('active');
         item.onclick = () => selectEndpoint(ep, item);
         list.appendChild(item);
       });
     });
+
+    if (totalVisible === 0) {
+      list.innerHTML = '<div class="no-results">No endpoints found.</div>';
+    }
+  }
+
+  function filterEndpoints(value) {
+    renderSidebar(value);
   }
 
   function selectEndpoint(ep, el) {
@@ -535,6 +689,7 @@
     selectedEndpoint = ep;
     renderRequestPanel(ep);
     document.getElementById('responseOutput').innerHTML = '<span class="placeholder-text">Response will appear here...</span>';
+    document.getElementById('jsonOutput').innerHTML = '<span class="placeholder-text">Send a request to see the raw JSON...</span>';
     document.getElementById('statusBadge').innerHTML = '';
     document.getElementById('copyBtn').style.display = 'none';
   }
@@ -646,7 +801,8 @@
         body: JSON.stringify({ method: ep.method, url, api_key: apiKey, body: hasBody ? JSON.stringify(body) : null })
       });
       const parsed = await res.json();
-      showResponse(parsed.status, JSON.stringify(JSON.parse(parsed.body), null, 2));
+      const pretty = JSON.stringify(JSON.parse(parsed.body), null, 2);
+      showResponse(parsed.status, pretty);
     } catch(e) {
       showResponse(null, `Error: ${e.message}`);
     } finally {
@@ -655,9 +811,8 @@
     }
   }
 
-  function showResponse(status, text) {
+  function showResponse(status, rawText) {
     const badge = document.getElementById('statusBadge');
-    const out = document.getElementById('responseOutput');
     const copyBtn = document.getElementById('copyBtn');
 
     if (status) {
@@ -666,12 +821,74 @@
     } else {
       badge.innerHTML = '';
     }
-    out.textContent = text;
+
+    document.getElementById('jsonOutput').textContent = rawText;
+
+    try {
+      const data = JSON.parse(rawText);
+      document.getElementById('responseOutput').innerHTML = renderUIView(data);
+    } catch {
+      document.getElementById('responseOutput').textContent = rawText;
+    }
+
     copyBtn.style.display = 'block';
   }
 
+  function renderUIView(data) {
+    if (typeof data !== 'object' || data === null) {
+      return `<span class="placeholder-text">${data}</span>`;
+    }
+
+    for (const key of Object.keys(data)) {
+      if (Array.isArray(data[key])) return renderTable(key, data[key]);
+      if (typeof data[key] === 'object' && data[key] !== null) return renderCard(key, data[key]);
+    }
+
+    return renderCard('response', data);
+  }
+
+  function renderTable(label, items) {
+    if (items.length === 0) return `<div class="ui-label">${label} <span class="ui-count">0 items</span></div><div class="ui-empty">No results returned.</div>`;
+
+    const cols = [...new Set(items.flatMap(i => Object.keys(i)))].slice(0, 12);
+
+    let html = `<div class="ui-label">${label} <span class="ui-count">${items.length} item${items.length !== 1 ? 's' : ''}</span></div>`;
+    html += `<table class="ui-table"><thead><tr>`;
+    cols.forEach(c => { html += `<th>${c}</th>`; });
+    html += `</tr></thead><tbody>`;
+    items.forEach(item => {
+      html += `<tr>`;
+      cols.forEach(c => { html += `<td title="${escapeAttr(item[c])}">${formatValue(item[c])}</td>`; });
+      html += `</tr>`;
+    });
+    html += `</tbody></table>`;
+    return html;
+  }
+
+  function renderCard(label, obj) {
+    let html = `<div class="ui-label">${label}</div><div class="ui-card">`;
+    Object.entries(obj).forEach(([k, v]) => {
+      html += `<div class="ui-field"><span class="ui-key">${k}</span><span class="ui-val">${formatValue(v)}</span></div>`;
+    });
+    html += `</div>`;
+    return html;
+  }
+
+  function formatValue(val) {
+    if (val === null || val === undefined) return `<span class="ui-null">null</span>`;
+    if (typeof val === 'boolean') return `<span class="ui-bool">${val}</span>`;
+    if (Array.isArray(val)) return `<span class="ui-nested">[${val.length} items]</span>`;
+    if (typeof val === 'object') return `<span class="ui-nested">{object}</span>`;
+    return String(val);
+  }
+
+  function escapeAttr(val) {
+    if (val === null || val === undefined) return '';
+    return String(val).replace(/"/g, '&quot;');
+  }
+
   function copyResponse() {
-    const text = document.getElementById('responseOutput').textContent;
+    const text = document.getElementById('jsonOutput').textContent;
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copyBtn');
       btn.textContent = 'Copied ✓';
